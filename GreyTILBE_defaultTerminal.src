@@ -1,0 +1,69 @@
+import_code("GreyTILBE_library")
+import_code("GreyTILBE_defaultCommands")
+
+// Add custom commands here
+
+
+// Set a custom prefix
+prefix = home_dir.split("/")[-1] + "@"+ get_shell.host_computer.get_name + "$->"
+
+commands = sortCommands(commands)
+history = []
+hC = get_shell.host_computer
+envVars = init(current_path)
+envVars = sortEnvVars()
+tempVars = {}
+terminalData = ""
+while true
+    command = ""
+    // Get user input
+    r = smartInput(history, prefix)
+    command = r[0]
+    if not command then continue
+    history = r[1]
+    if len(history[-1].split(" ")) > 1 then
+        entry = history[-1]
+    else
+        entry = command
+    end if
+    if commands.hasIndex(command) then
+        assignments = parseAssignment(entry)
+        if typeof(assignments) == "string" then
+            terminalData = [terminalData, assignments].join(char(10))
+            continue
+        end if
+        entry = assignments[0]
+        // If the command exists, define arguments/parameters given
+        arguments = parseArguments(entry)
+        if typeof(arguments)== "string" then
+            terminalData = [terminalData, arguments].join(char(10))
+            continue
+        end if
+
+        // Run the command
+        r = commands[command].run(arguments)
+        // Check the response - error, or unexpected response
+        if typeof(r) == "string" and r.split(" ")[0] == "Error:" then
+            terminalData = terminalData+char(10)+r
+            continue
+        else if not commands[command]["ExpectedResponses"].hasIndex(typeof(r)) then
+            terminalData = terminalData+char(10)+"Error: Command '"+command+"' returned unexpected response type '"+typeof(r)+"'"
+            continue
+        else if len(commands[command]["ExpectedResponses"][typeof(r)]) > 0 and not commands[command]["ExpectedResponses"][typeof(r)].indexOf(r) != null then
+            terminalData = terminalData+char(10)+"Error: Command '"+command+"' returned unexpected response '"+str(r)+"'"
+            continue
+        end if
+        if r == -1 then break
+        if r != 0 then
+            if len(assignments) > 1 then
+                tempVars["#"+assignments[1]] = r
+            else
+                terminalData = [terminalData, str(r)].join(char(10))
+            end if
+        end if
+    else
+        terminalData = [terminalData, [command, ": command not found"].join("")].join(char(10))
+    end if
+end while
+
+print "Goodbye!"
