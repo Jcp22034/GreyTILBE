@@ -23,9 +23,9 @@ Whether you're building custom terminal applications or enhancing existing ones,
 
 ## Changelog
 
-- Changed the names the default terminal would search for
-- Changed how often the screen clears to work with the 0.1s delay
-- When entering an incorrect command name, an error will now show
+- Added support for extra spaces between commands and parameters/arguments
+- Removed some edge cases through incorrect indexOf checks
+- Alias and Environment variable loading and saving use the '>>' delimiter instead of ':'
 
 
 ### Commands format
