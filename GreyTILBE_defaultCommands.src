@@ -241,7 +241,7 @@ envVarsCommand["run"] = function(kwargs)
             globals.envVars["$"+kwargs["name"]] = kwargs["value"]
             globals.terminalData = terminalData+char(10)+"Environment variable '"+kwargs["name"]+"' has been set to '"+kwargs["value"]+"'"
         else if kwargs["remove"] then
-            if not envVars.indexes().indexOf("$"+kwargs["name"]) then return "Error: Environment variable '"+kwargs["name"]+"' does not exist"
+            if envVars.indexes().indexOf("$"+kwargs["name"]) == null then return "Error: Environment variable '"+kwargs["name"]+"' does not exist"
             globals.envVars.remove("$"+kwargs["name"])
             globals.terminalData = terminalData+char(10)+"Environment variable '"+kwargs["name"]+"' has been removed"
         end if

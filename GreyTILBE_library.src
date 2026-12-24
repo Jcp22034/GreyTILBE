@@ -124,7 +124,7 @@ smartInput=function(history, prefix)
             //Add suggestions
             suggestions = []
             // If we are typing a command, suggest commands that match the current entry
-            if not entry.indexOf(" ") then
+            if entry.indexOf(" ") == null then
                 for command in commands.indexes()
                     if command[:len(entry)] == entry then suggestions.push(command)
                     // Might not want aliases showing up as command suggestions
@@ -244,7 +244,13 @@ parseArguments=function(entry)
         dict: Dictionary of arguments for the command
 
     """
-    parse = entry.split(" ")
+    // Filter out empty strings caused by multiple spaces
+    rawSplit = entry.split(" ")
+    parse = []
+    for i in range(0, rawSplit.len - 1)
+        if rawSplit[i] != "" then parse.push(rawSplit[i])
+    end for
+
     command = parse[0]
     arguments = {}
     affectedParams = []
@@ -252,7 +258,7 @@ parseArguments=function(entry)
     if commands.hasIndex(command) and len(parse) > 1 then
         for parsed in range(1, len(parse) - 1)
             // If the parsed object matches the format of an argument
-            if parse[parsed].indexOf("=") then
+            if parse[parsed].indexOf("=") != null then
                 argParse = parse[parsed].split("=")
                 aName = argParse[0]
                 if not commands[command]["Args"].hasIndex(aName) then return "Error: Argument '"+aName+"' does not exist"
@@ -367,7 +373,7 @@ loadEnvironmentVariables=function(local_path)
     if not file.has_permission("r") then return "Error: Unable to read environment variables file"
     for line in file.get_content().split(char(10))
         if line != "" then
-            envVars[line.split(":")[0]] = line.split(":")[1]
+            envVars[line.split(">>")[0]] = line.split(">>")[1]
         end if
     end for
     return envVars
@@ -389,7 +395,7 @@ saveEnvironmentVariables=function(local_path)
     if not file.has_permission("w") then return "Error: Unable to write environment variables file"
     envString = ""
     for envVar in envVars.indexes()
-        envString = envString + envVar + ":" + envVars[envVar] + char(10)
+        envString = envString + envVar + ">>" + envVars[envVar] + char(10)
     end for
     sR = file.set_content(envString)
     if sR != 1 then return "Error: Unable to write aliases file"+sR
@@ -412,8 +418,8 @@ loadAliases=function(local_path)
     if not file.has_permission("r") then return "Error: Unable to read aliases file"
     for line in file.get_content().split(char(10))
         if line != "" then
-            cmd = line.split(":")[0]
-            aliases = line.split(":")[1].split(",")
+            cmd = line.split(">>")[0]
+            aliases = line.split(">>")[1].split(",")
             for command in commands.indexes()
                 if command == cmd then
                     for alias in aliases
@@ -442,7 +448,7 @@ saveAliases=function(local_path)
     if not file.has_permission("w") then return "Error: Unable to write aliases file"
     aliasString = ""
     for command in commands.indexes()
-        if len(commands[command]["Aliases"]) > 0 then aliasString = aliasString + command + ":" + commands[command]["Aliases"].join(",") + char(10)
+        if len(commands[command]["Aliases"]) > 0 then aliasString = aliasString + command + ">>" + commands[command]["Aliases"].join(",") + char(10)
     end for
     sR = file.set_content(aliasString)
     if sR != 1 then return "Error: Unable to write aliases file"+sR
