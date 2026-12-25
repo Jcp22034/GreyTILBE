@@ -24,6 +24,7 @@ helpCommand["run"] = function(kwargs)
         for command in commands.indexes()
             globals.terminalData = [terminalData, command].join(char(10))
         end for
+        globals.terminalData = char(10)+[terminalData, "Use help command=[command] to get information on a command"].join(char(10))
         return 0
     end if
     if not commands.hasIndex(command) then return "Error: Command '"+command+"' does not exist"

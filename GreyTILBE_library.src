@@ -232,6 +232,54 @@ smartInput=function(history, prefix)
     return [runCommand, history]
 end function
 
+tokenise=function(query)
+    tokens = []
+    token = ""
+    quote = ""
+    escaped = false
+    tokenStarted = false
+    i = 0
+
+    while i < query.len
+        c = query[i]
+
+        if escaped then
+            token = token + c
+            escaped = false
+            tokenStarted = true
+        else if c == char(92) then
+            escaped = true
+            tokenStarted = true
+        else if quote != "" then
+            if c == quote then
+                quote = ""
+            else
+                token = token + c
+            end if
+            tokenStarted = true
+        else if c == char(34) or c == char(39) then
+            quote = c
+            tokenStarted = true
+        else if c == " " or c == char(9) then
+            if tokenStarted then
+                tokens.push(token)
+                token = ""
+                tokenStarted = false
+            end if
+        else
+            token = token + c
+            tokenStarted = true
+        end if
+
+        i = i + 1
+    end while
+
+    if quote != "" then return null
+    if escaped then token = token + char(92)
+    if tokenStarted then tokens.push(token)
+
+    return tokens
+end function
 
 parseArguments=function(entry)
     """
@@ -244,12 +292,9 @@ parseArguments=function(entry)
         dict: Dictionary of arguments for the command
 
     """
-    // Filter out empty strings caused by multiple spaces
-    rawSplit = entry.split(" ")
-    parse = []
-    for i in range(0, rawSplit.len - 1)
-        if rawSplit[i] != "" then parse.push(rawSplit[i])
-    end for
+    //Tokenise to filter out empty strings/whitespace
+    //Also allow for string vars to have a space
+    parse = tokenise(entry)
 
     command = parse[0]
     arguments = {}
@@ -260,6 +305,8 @@ parseArguments=function(entry)
             // If the parsed object matches the format of an argument
             if parse[parsed].indexOf("=") != null then
                 argParse = parse[parsed].split("=")
+                //If we have an = without an argument, this will break
+                if argParse.len > 2 then argParse = [argParse[0], argParse[1:].join("=")]
                 aName = argParse[0]
                 if not commands[command]["Args"].hasIndex(aName) then return "Error: Argument '"+aName+"' does not exist"
                 if len(argParse) == 1 then argParse.push(commands[command]["Args"][aName]["Default"])

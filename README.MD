@@ -21,11 +21,18 @@ Whether you're building custom terminal applications or enhancing existing ones,
 - **Error Handling:** Provides efficient error handling mechanisms to handle invalid inputs or unexpected scenarios.
 - **Scripting Support:** Compatible with Greyscript for streamlined scripting and automation in terminal-based applications.
 
+## Parameter VS Argument
+
+When a parameter is passed, it is always set to true. Useful for modes inside of a command.
+
+When an argument is passed, it requires a value. This allows custom input to be used inside of a command.
+
 ## Changelog
 
-- Added support for extra spaces between commands and parameters/arguments
-- Removed some edge cases through incorrect indexOf checks
-- Alias and Environment variable loading and saving use the '>>' delimiter instead of ':'
+- Added basic specifications for Parameter and Argument types
+- Made the `help` default command more detailed
+- Implemented a tokeniser to allow for strings passed to Arguments to include whitespace
+- Strings passed to arguments can contain an `=` now
 
 
 ### Commands format
