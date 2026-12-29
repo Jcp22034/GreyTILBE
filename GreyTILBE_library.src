@@ -1,3 +1,7 @@
+// GreyTILBE version 1.1.0
+// Written by Jcp22034
+// Jcp22034/GreyTILBE
+
 smartClear=function()
     if time > globals._lastClear + 0.12 then
         clear_screen
@@ -5,6 +9,11 @@ smartClear=function()
     else
         print(char(10)*75)
     end if
+end function
+
+showText=function(text)
+    globals.terminalData = [terminalData, text].join(char(10))
+    print(text)
 end function
 
 smartInput=function(history, prefix)
@@ -113,11 +122,9 @@ smartInput=function(history, prefix)
         // If tab was pressed twice, show possible suggestions
         if len(inpHistory) > 3 and inpHistory[-2:] == ["Tab", "Tab"] and suggestions and not kPressed["Tab"] then
             globals.terminalData = [terminalData, [prefix, entry].join("")].join(char(10))
-            globals.terminalData = [terminalData, "Possible suggestions:"].join(char(10))
-            print("Possible suggestions:")
+            showText("Possible suggestions:")
             for x in sort(suggestions)
-                globals.terminalData = [terminalData, x].join(char(10))
-                print(x)
+                showText(x)
             end for
         // If tab was pressed once, use the only available suggestion (if there is only one, or if all suggestions have the same next characters/)
         else if inpHistory[-1] == "Tab" then

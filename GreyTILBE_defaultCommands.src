@@ -20,23 +20,23 @@ end function
 helpCommand["run"] = function(kwargs)
     command = kwargs["command"]
     if command == "0" then
-        globals.terminalData = [terminalData, "Available commands:"].join(char(10))
+    showText("Available commands:")
         for command in commands.indexes()
-            globals.terminalData = [terminalData, command].join(char(10))
+            showText(command)
         end for
-        globals.terminalData = char(10)+[terminalData, "Use help command=[command] to get information on a command"].join(char(10))
+        showText(char(10)+"Use help command=[command] to get information on a command")
         return 0
     end if
     if not commands.hasIndex(command) then return "Error: Command '"+command+"' does not exist"
     command = commands[command]
     if command.help != "" then
-        globals.terminalData = [terminalData, command.help].join(char(10))
+        showText(command.help)
     else
         // Print desc, then args, then params, then aliases
-        globals.terminalData = [terminalData, "Description: "+command["Description"]].join(char(10))+char(10)
-        globals.terminalData = [terminalData, "Arguments: "+command["Args"].join(", ")].join(char(10))+char(10)
-        globals.terminalData = [terminalData, "Parameters: "+command["Parameters"].join(", ")].join(char(10))+char(10)
-        globals.terminalData = [terminalData, "Aliases: "+command["Aliases"].join(", ")].join(char(10))
+        showText("Description: "+command["Description"])
+        showText(char(10) + "Arguments: "+command["Args"].join(", "))
+        showText(char(10) + "Parameters: "+command["Parameters"].join(", "))
+        showText(char(10) + "Aliases: "+command["Aliases"].join(", "))
     end if
     return 0
 end function
@@ -80,12 +80,11 @@ aliasesCommand["run"] = function(kwargs)
     end if
     if kwargs["find"] then
         if kwargs["alias"] == "0" then return "Error: Missing argument 'alias'"
-        print "Finding command for alias '"+kwargs["alias"]+"'..."
-        globals.terminalData = terminalData+char(10)+"Finding command for alias '"+kwargs["alias"]+"'..."
+        showText("Finding command for alias '"+kwargs["alias"]+"'...")
         for command in commands.indexes()
             for alias in commands[command]["Aliases"]
                 if alias == kwargs["alias"] then
-                    globals.terminalData = terminalData+char(10)+"Alias '"+kwargs["alias"]+"' is used for command '"+command+"'"
+                    showText("Alias '"+kwargs["alias"]+"' is used for command '"+command+"'")
                     break
                 end if
             end for
@@ -95,24 +94,24 @@ aliasesCommand["run"] = function(kwargs)
         if commands.indexes().indexOf(kwargs["command"]) == null then return "Error: Command '"+kwargs["command"]+"' does not exist"
         if kwargs["list"] then
             if len(commands[kwargs["command"]]["Aliases"]) == 0 then
-                globals.terminalData = terminalData+char(10)+"No aliases for command '"+kwargs["command"]+"'"
+                showText("No aliases for command '"+kwargs["command"]+"'")
             else
-                globals.terminalData = terminalData+char(10)+"Aliases for command '"+kwargs["command"]+"': "+commands[kwargs["command"]]["Aliases"].join(", ")
+                showText("Aliases for command '"+kwargs["command"]+"': "+commands[kwargs["command"]]["Aliases"].join(", "))
             end if
         else if kwargs["wipe"] then
             globals.commands[kwargs["command"]]["Aliases"] = []
-            globals.terminalData = terminalData+char(10)+"Aliases for command '"+kwargs["command"]+"' have been removed"
+            showText("Aliases for command '"+kwargs["command"]+"' have been removed")
         else
             if kwargs["alias"] == "0" then return "Error: Missing argument 'alias'"
             foundAlias = commands[kwargs["command"]]["Aliases"].indexOf(kwargs["alias"])
             if kwargs["remove"] then
                 if foundAlias == null then return "Error: Alias '"+kwargs["alias"]+"' does not exist for command '"+kwargs["command"]+"'"
                 globals.commands[kwargs["command"]]["Aliases"].remove(kwargs["alias"])
-                globals.terminalData = terminalData+char(10)+"Alias '"+kwargs["alias"]+"' for command '"+kwargs["command"]+"' has been removed"
+                showText("Alias '"+kwargs["alias"]+"' for command '"+kwargs["command"]+"' has been removed")
             else if kwargs["add"] then
                 if foundAlias != null then return "Error: Alias '"+kwargs["alias"]+"' already exists for command '"+kwargs["command"]+"'"
                 globals.commands[kwargs["command"]]["Aliases"].push(kwargs["alias"])
-                globals.terminalData = terminalData+char(10)+"Alias '"+kwargs["alias"]+"' for command '"+kwargs["command"]+"' has been added"
+                showText("Alias '"+kwargs["alias"]+"' for command '"+kwargs["command"]+"' has been added")
             end if
         end if
     end if
@@ -181,24 +180,24 @@ envVarsCommand["run"] = function(kwargs)
     end if
     if kwargs["list"] then
         if len(envVars) == 0 then
-            globals.terminalData = terminalData+char(10)+"No environment variables set"
+            showText("No environment variables set")
         else
-            globals.terminalData = terminalData+char(10)+"Environment variables: "
+            showText("Environment variables: ")
             for var in envVars.indexes()
-                globals.terminalData = terminalData+char(10)+"  "+var+" = "+envVars[var]
+                showText("  "+var+" = "+envVars[var])
             end for
         end if
-        globals.terminalData = terminalData+char(10)
+        showText("")
         if len(tempVars) == 0 then
-            globals.terminalData = terminalData+char(10)+"No temporary variables set"
+        showText("No temporary variables set")
         else
-            globals.terminalData = terminalData+char(10)+"Temporary variables: "
+            showText("Temporary variables: ")
             for var in tempVars.indexes()
                 typeVar = typeof(tempVars[var])
                 // Format the output based on the type
                 if typeVar == "map" then
                     if len(tempVars[var]) == 0 then
-                        globals.terminalData = terminalData+char(10)+"  "+var+" = "+str(tempVars[var])
+                        showText("  "+var+" = "+str(tempVars[var]))
                     else
                         counts = {}
                         for key in tempVars[var].indexes()
@@ -208,11 +207,11 @@ envVarsCommand["run"] = function(kwargs)
                                 counts[typeof(tempVars[var][key])] = 1
                             end if
                         end for
-                        globals.terminalData = terminalData+char(10)+"  "+var+" = map "+str(counts)
+                        showText("  "+var+" = map "+str(counts))
                     end if
                 else if typeVar == "list" then
                     if len(tempVars[var]) == 0 then
-                        globals.terminalData = terminalData+char(10)+"  "+var+" = "+str(tempVars[var])
+                        showText("  "+var+" = "+str(tempVars[var]))
                     else
                         counts = {}
                         for key in tempVars[var]
@@ -222,14 +221,14 @@ envVarsCommand["run"] = function(kwargs)
                                 counts[typeof(key)] = 1
                             end if
                         end for
-                        globals.terminalData = terminalData+char(10)+"  "+var+" = list "+str(counts)
+                        showText("  "+var+" = list "+str(counts))
                     end if
                 else if typeVar == "string" then
-                    globals.terminalData = terminalData+char(10)+"  "+var+" = "+tempVars[var]
+                    showText("  "+var+" = "+tempVars[var])
                 else if typeVar == "number" then
-                    globals.terminalData = terminalData+char(10)+"  "+var+" = int("+tempVars[var]+")"
+                    showText("  "+var+" = int("+tempVars[var]+")")
                 else
-                    globals.terminalData = terminalData+char(10)+"  "+var+" = "+tempVars[var]
+                    showText("  "+var+" = "+tempVars[var])
                 end if
             end for
         end if
@@ -240,11 +239,11 @@ envVarsCommand["run"] = function(kwargs)
         if kwargs["set"] then
             if kwargs["value"] == "0" then return "Error: Missing argument 'value'"
             globals.envVars["$"+kwargs["name"]] = kwargs["value"]
-            globals.terminalData = terminalData+char(10)+"Environment variable '"+kwargs["name"]+"' has been set to '"+kwargs["value"]+"'"
+            showText("Environment variable '"+kwargs["name"]+"' has been set to '"+kwargs["value"]+"'")
         else if kwargs["remove"] then
             if envVars.indexes().indexOf("$"+kwargs["name"]) == null then return "Error: Environment variable '"+kwargs["name"]+"' does not exist"
             globals.envVars.remove("$"+kwargs["name"])
-            globals.terminalData = terminalData+char(10)+"Environment variable '"+kwargs["name"]+"' has been removed"
+            showText("Environment variable '"+kwargs["name"]+"' has been removed")
         end if
     end if
     return 0

@@ -27,12 +27,12 @@ When a parameter is passed, it is always set to true. Useful for modes inside of
 
 When an argument is passed, it requires a value. This allows custom input to be used inside of a command.
 
-## Changelog
+## Changelog - V1.1.0
 
-- Added basic specifications for Parameter and Argument types
-- Made the `help` default command more detailed
-- Implemented a tokeniser to allow for strings passed to Arguments to include whitespace
-- Strings passed to arguments can contain an `=` now
+- Updated and fixed usage in README
+- The version is now specified at the top of the library file
+- Added `showText` function for printing text in the terminal
+- Migrated all default commands to use `showText` where applicable
 
 
 ### Commands format
@@ -49,8 +49,8 @@ The format for custom command objects is:
 Name : {
 "Description": desc,
 "Args": {aName:
-    {"Description": aDesc, "Type": string/int/float/bool,
-    "Default": val, "SupportsEnvVars": float}
+    {"Description": aDesc, "Type": "string/int/float/bool",
+    "Default": val, "SupportsEnvVars": bool}
     },
 "Parameters": {pName:
     {"Description": pDesc, "Default": bool}
@@ -58,7 +58,7 @@ Name : {
 "Aliases": [aliases],
 "ExpectedResponses": {Type: [expected responses]},
 "help": function(),
-"run": function(**kwargs)
+"run": function(kwargs)
 }
 ```
 
